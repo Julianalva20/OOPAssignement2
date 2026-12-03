@@ -1,20 +1,20 @@
 package appDomain;
 
-import java.io.BufferedReader;
 import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.InvalidPathException;
-import java.nio.file.Path;
+
+import parser.BracketParser;
+import parser.ParseError;
+import parser.ParseResult;
 
 /**
- * Reads a text file supplied on the command line.
+ * Runs the bracket parser from the command line and displays its results.
  */
 public class ParserApp {
 
     /**
-     * Opens the input file and processes each line in order.
+     * Parses the supplied file and prints its bracket errors in file order.
      *
-     * @param args the command-line arguments, containing one input file path
+     * @param args command-line arguments containing one input file path
      */
     public static void main(String[] args) {
         if (args.length != 1 || args[0].isBlank()) {
@@ -24,17 +24,18 @@ public class ParserApp {
 
         String fileName = args[0];
 
-        try (BufferedReader reader = Files.newBufferedReader(Path.of(fileName))) {
-            String line;
-            int lineNumber = 1;
+        try {
+            ParseResult result = new BracketParser().parseFile(fileName);
 
-            while ((line = reader.readLine()) != null) {
-                // Replace this print with a call to Person 3's parser.
-                System.out.println("Line " + lineNumber + ": " + line);
-                lineNumber++;
+            if (!result.hasErrors()) {
+                System.out.println("No bracket errors found in " + fileName + ".");
+                return;
             }
-        } catch (InvalidPathException e) {
-            System.err.println("Invalid file path: " + fileName);
+
+            System.out.println("Bracket errors in " + fileName + ":");
+            for (ParseError error : result.getErrors()) {
+                System.out.println(error.getMessage());
+            }
         } catch (IOException e) {
             System.err.println("Could not read file: " + fileName);
             System.err.println(e.getMessage());
